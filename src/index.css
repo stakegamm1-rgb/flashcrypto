@@ -55,6 +55,7 @@ body {
   z-index: -2;
   overflow: hidden;
   background: linear-gradient(135deg, #02040c 0%, #080f26 45%, #0d163a 75%, #02040c 100%);
+  transition: background 0.5s ease;
 }
 
 .aurora-glow {
@@ -69,6 +70,7 @@ body {
   animation: float-slow 25s infinite alternate;
   will-change: transform;
   transform: translate3d(0,0,0);
+  transition: all 0.5s ease;
 }
 
 .aurora-glow-1 {
@@ -91,6 +93,48 @@ body {
   width: 500px;
   height: 500px;
   opacity: 0.06;
+}
+
+/* Specific background for reviews screen */
+.aurora-bg-reviews {
+  background: linear-gradient(135deg, #0a0a1a 0%, #15103a 45%, #2a0845 75%, #0a0a1a 100%);
+}
+
+.aurora-bg-reviews .aurora-glow {
+  width: 800px;
+  height: 800px;
+  filter: blur(120px);
+  opacity: 0.25;
+  animation: float-aurora 20s infinite alternate cubic-bezier(0.45, 0.05, 0.55, 0.95);
+}
+
+.aurora-bg-reviews .aurora-glow-1 {
+  background: #ff007a;
+  top: -20%;
+  left: -10%;
+}
+
+.aurora-bg-reviews .aurora-glow-2 {
+  background: #7928ca;
+  bottom: -20%;
+  right: -10%;
+  animation-duration: 25s;
+  animation-direction: alternate-reverse;
+}
+
+.aurora-bg-reviews .aurora-glow-3 {
+  background: #00f0ff;
+  top: 40%;
+  right: 20%;
+  opacity: 0.2;
+  animation-duration: 30s;
+}
+
+@keyframes float-aurora {
+  0% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(150px, -150px) scale(1.1); }
+  66% { transform: translate(-100px, 200px) scale(0.9); }
+  100% { transform: translate(50px, -50px) scale(1.05); }
 }
 
 .animated-grid {
@@ -1593,12 +1637,7 @@ section {
   border-bottom: 1px solid var(--border-glass);
   padding: 2.5rem 0;
   margin: 4rem 0;
-  width: 100vw;
-  position: relative;
-  left: 50%;
-  right: 50%;
-  margin-left: -50vw;
-  margin-right: -50vw;
+  width: 100%;
 }
 
 .stats-banner-container {
@@ -1941,4 +1980,125 @@ section {
     grid-template-columns: 1fr;
     gap: 2rem;
   }
+}
+
+/* Custom Review Cards Layout */
+.horizontal-reviews-scroll {
+  display: flex;
+  overflow-x: auto;
+  gap: 2rem;
+  padding: 2rem 0 3rem 0;
+  scroll-behavior: smooth;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+
+.horizontal-reviews-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.review-custom-card {
+  flex: 0 0 auto;
+  width: 340px;
+  max-width: 85vw;
+  height: 420px;
+  background: rgba(16, 24, 48, 0.4);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 24px;
+  padding: 2rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  transition: transform 0.3s ease;
+  scroll-snap-align: center;
+}
+.review-custom-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(57, 255, 20, 0.3);
+}
+
+.review-top-badge {
+  position: absolute;
+  top: -15px;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  background: rgba(16, 24, 48, 0.9);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+}
+.heart-badge-icon {
+  color: #c4ef18;
+}
+
+.review-user-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.review-user-info h4 {
+  color: #00f0ff;
+  margin: 0 0 0.2rem 0;
+  font-size: 1.1rem;
+}
+.review-user-info p {
+  color: var(--text-muted);
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.review-custom-quote {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: #fff;
+  flex-grow: 1;
+  margin-bottom: 1.5rem;
+}
+
+.review-stars-likes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+.review-more-text {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.review-actions-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid rgba(255,255,255,0.05);
+  padding-top: 1rem;
+}
+.action-btn-like {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 0.8rem;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.action-btn-like:hover {
+  background: rgba(255,255,255,0.1);
+}
+.action-btn-like.liked {
+  color: #c4ef18;
+  border-color: rgba(196, 239, 24, 0.3);
 }

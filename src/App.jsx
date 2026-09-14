@@ -29,7 +29,10 @@ import {
   Copy,
   Play,
   Video,
-  MessageCircle
+  MessageCircle,
+  Heart,
+  Image as ImageIcon,
+  Eye
 } from 'lucide-react';
 import ParticleBackground from './components/ParticleBackground';
 import AnimatedCounter from './components/AnimatedCounter';
@@ -44,19 +47,237 @@ import binance3Img from './assets/Images/binance3.jpeg';
 import trustWalletImg from './assets/Images/trustwallet.jpeg';
 import lisanceImg from './assets/Images/lisance.jpeg';
 import softwareImg from './assets/Images/software.png';
+import { testimonials } from './data/reviews.js';
 
 import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom';
 import { db } from './firebase';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 
-function Home() {
+const ReviewCard = ({ t }) => {
+  const [likes, setLikes] = useState(Math.floor(Math.random() * 50) + 10);
+  const [liked, setLiked] = useState(false);
+  const [showImage, setShowImage] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+
+  const imagesArr = [trustWalletImg, binanceImg, binance2Img, binance3Img];
+
+  const handleLike = () => {
+    if (!liked) {
+      setLikes(likes + 1);
+      setLiked(true);
+    } else {
+      setLikes(likes - 1);
+      setLiked(false);
+    }
+  };
+
+  const isLongText = t.quote.length > 130;
+
+  return (
+    <div className="review-custom-card">
+      <div className="review-top-badge">
+        <Heart size={16} fill="currentColor" className="heart-badge-icon" />
+      </div>
+      
+      <div className="review-user-header">
+        <img 
+          src={`https://ui-avatars.com/api/?name=${encodeURIComponent(t.author)}&background=random`} 
+          alt={t.author} 
+          style={{ width: '45px', height: '45px', borderRadius: '50%', border: '2px solid rgba(255,255,255,0.2)' }} 
+        />
+        <div className="review-user-info">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <h4>{t.author}</h4>
+            <div style={{ background: 'rgba(0, 255, 170, 0.1)', color: 'var(--neon-green)', fontSize: '0.65rem', padding: '0.15rem 0.4rem', borderRadius: '4px', display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
+              <ShieldCheck size={10} /> Verified
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        <p className="review-custom-quote" style={{ 
+           display: expanded ? 'block' : '-webkit-box',
+           WebkitLineClamp: expanded ? 'unset' : 4,
+           WebkitBoxOrient: 'vertical',
+           overflowY: expanded ? 'auto' : 'hidden',
+           marginBottom: '0.5rem',
+           paddingRight: expanded ? '0.5rem' : '0'
+        }}>
+           {t.quote}
+        </p>
+        
+        {isLongText && (
+           <button 
+             onClick={() => setExpanded(!expanded)} 
+             style={{ color: 'var(--neon-cyan)', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', padding: 0, marginBottom: '1rem', fontSize: '0.9rem', width: 'fit-content' }}
+           >
+             {expanded ? 'Show less' : 'View full'}
+           </button>
+        )}
+      </div>
+
+      <div className="review-stars-likes">
+        <div className="stars-row" style={{ color: '#c4ef18' }}>
+          {[...Array(t.stars)].map((_, i) => (
+            <Star key={i} size={14} className="star-icon" fill="currentColor" />
+          ))}
+          {[...Array(5 - t.stars)].map((_, i) => (
+            <Star key={i} size={14} className="star-icon" fill="none" color="currentColor" />
+          ))}
+        </div>
+      </div>
+
+      <AnimatePresence>
+        {showImage && (
+          <motion.div 
+            initial={{ opacity: 0, y: 10 }} 
+            animate={{ opacity: 1, y: 0 }} 
+            exit={{ opacity: 0, y: 10 }}
+            style={{ 
+              position: 'absolute', 
+              inset: '10px', 
+              background: 'rgba(10, 15, 30, 0.98)', 
+              borderRadius: '16px', 
+              zIndex: 20, 
+              display: 'flex', 
+              flexDirection: 'column', 
+              padding: '1.5rem',
+              border: '1px solid rgba(255,255,255,0.1)'
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+              <h4 style={{ color: '#fff', margin: 0 }}>Transaction Proof</h4>
+              <button onClick={() => setShowImage(false)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer' }}>
+                <X size={20} />
+              </button>
+            </div>
+            <div style={{ flexGrow: 1, overflow: 'auto', borderRadius: '8px' }}>
+              <img src={imagesArr[t.imageIndex || 0]} alt="Transaction Proof" style={{ width: '100%', display: 'block' }} />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="review-actions-bottom">
+        <button className={`action-btn-like ${liked ? 'liked' : ''}`} onClick={handleLike}>
+          <Heart size={18} fill={liked ? "currentColor" : "none"} />
+          <span style={{ fontSize: '0.8rem', marginLeft: '6px' }}>{likes}</span>
+        </button>
+        <button 
+          onClick={() => setShowImage(!showImage)}
+          style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '0.5rem 1rem', borderRadius: '8px', color: 'var(--neon-cyan)', cursor: 'pointer', fontSize: '0.85rem' }}
+        >
+          <ImageIcon size={16} />
+          View Trust
+        </button>
+      </div>
+    </div>
+  );
+};
+
+const VisionSection = () => {
+  return (
+    <section style={{ padding: '4rem 1rem', borderTop: '1px solid rgba(255,255,255,0.05)', background: 'linear-gradient(180deg, transparent, rgba(0, 255, 170, 0.02))' }}>
+      <div className="container">
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          style={{
+            maxWidth: '800px',
+            margin: '0 auto',
+            textAlign: 'center',
+            background: 'rgba(16, 24, 48, 0.6)',
+            border: '1px solid rgba(0, 255, 170, 0.15)',
+            borderRadius: '24px',
+            padding: '3rem 2rem',
+            backdropFilter: 'blur(12px)',
+            boxShadow: '0 20px 40px rgba(0,0,0,0.4)'
+          }}
+        >
+          <div style={{ marginBottom: '1.5rem' }}>
+            <img 
+              src="https://ui-avatars.com/api/?name=Asim&background=00ffaa&color=000&size=100" 
+              alt="Asim's Vision" 
+              style={{ width: '80px', height: '80px', borderRadius: '50%', border: '3px solid var(--neon-cyan)', padding: '4px', background: '#000' }} 
+            />
+          </div>
+          <h2 style={{ fontSize: '2rem', marginBottom: '1rem', color: '#fff' }}>A Message from Asim</h2>
+          <div style={{ width: '60px', height: '4px', background: 'var(--neon-green)', margin: '0 auto 1.5rem', borderRadius: '2px' }}></div>
+          <p style={{ fontSize: '1.1rem', color: 'var(--text-muted)', lineHeight: '1.8', fontStyle: 'italic' }}>
+            "Hi, my name is Asim. Over the last decade, I've seen how complex and intimidating the crypto space can be. My vision is simple: to break down these barriers, educate our community, and provide a secure, transparent platform that serves as a reliable source of financial independence. We are not just clearing transactions; we are building lifelong partnerships rooted in absolute trust. Crypto isn't just for the top 1%—it's for anyone willing to step into the future."
+          </p>
+          <div style={{ marginTop: '2rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', color: 'var(--neon-cyan)' }}>
+            <Zap size={18} fill="currentColor" />
+            <span style={{ fontWeight: 600, letterSpacing: '0.05em' }}>EMPOWERING THE COMMUNITY</span>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+const LiveTicker = () => {
+  const [tx, setTx] = useState({ amount: 50000, wallet: '0x3aF...9cD', time: 'Just now' });
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const amounts = [12500, 50000, 100000, 75000, 250000, 8500];
+      const wallets = ['0x1a...4F2', '0x9b...1cA', 'TwaP...9Xz', '0x8f...3eD', '0x2c...5aB'];
+      const times = ['Just now', '1 min ago', '3 mins ago', 'Just now', '2 mins ago'];
+      
+      setTx({
+        amount: amounts[Math.floor(Math.random() * amounts.length)],
+        wallet: wallets[Math.floor(Math.random() * wallets.length)],
+        time: times[Math.floor(Math.random() * times.length)]
+      });
+    }, 4500);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '2rem', height: '40px' }}>
+      <AnimatePresence mode="wait">
+        <motion.div 
+          key={tx.amount + tx.wallet}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.3 }}
+          style={{ 
+            background: 'rgba(0, 255, 170, 0.1)', 
+            border: '1px solid rgba(0, 255, 170, 0.2)', 
+            padding: '0.5rem 1rem', 
+            borderRadius: '50px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            fontSize: '0.85rem'
+          }}
+        >
+          <div style={{ width: '8px', height: '8px', background: 'var(--neon-green)', borderRadius: '50%', boxShadow: '0 0 8px var(--neon-green)' }}></div>
+          <span style={{ color: 'var(--text-muted)' }}>{tx.time} —</span>
+          <span style={{ color: '#fff', fontWeight: 600 }}>{tx.amount.toLocaleString()} USDT</span>
+          <span style={{ color: 'var(--text-muted)' }}>settled to {tx.wallet}</span>
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+};
+
+function Home({ initialPage = 'home' }) {
   const navigate = useNavigate();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeFaq, setActiveFaq] = useState(null);
-  const [currentPage, setCurrentPage] = useState('home'); // 'home' | 'terms' | 'about' | 'license'
+  const [currentPage, setCurrentPage] = useState(initialPage); // 'home' | 'terms' | 'about' | 'license' | 'reviews' | etc.
   const [isUserChatOpen, setIsUserChatOpen] = useState(false);
   const [isAdminDashboardOpen, setIsAdminDashboardOpen] = useState(false);
+
+  useEffect(() => {
+    setCurrentPage(initialPage);
+  }, [initialPage]);
 
   // Scroll to top on page change
   useEffect(() => {
@@ -264,49 +485,12 @@ function Home() {
     }
   ];
 
-  const testimonials = [
-    {
-      quote: "Swapping high-volume USDT and BTC has never been this simple. Rates are locked directly on Live Chat and trades clear in under 5 minutes.",
-      author: "Marcus Vance",
-      role: "Director, Vance Liquidity Group",
-      badge: "VERIFIED OTC CLIENT"
-    },
-    {
-      quote: "Incredible speed and security. Moving substantial volumes of USDT-TRC20, having a reliable desk executing instantly on Live Chat is a game-changer.",
-      author: "Sarah K.",
-      role: "OTC Crypto Arbitrageur",
-      badge: "VERIFIED TRADER"
-    },
-    {
-      quote: "Highly professional service. The desk cleared our corporate treasury swap within minutes. Excellent transparency, support, and pricing.",
-      author: "Aleksei M.",
-      role: "Founder, Nexa Tech Ventures",
-      badge: "VERIFIED INSTITUTION"
-    },
-    {
-      quote: "Flawless OTC transactions. We trade large volumes of USDT-ERC20 regularly, and their execution speed and rate-locking is unmatched.",
-      author: "David L.",
-      role: "Treasury Manager, Alpha Web3 Fund",
-      badge: "VERIFIED FUND MANAGER"
-    },
-    {
-      quote: "Very reliable and fast. 24/7 client managers are incredibly responsive on Live Chat. Transparent fees and safe wallet dispatch.",
-      author: "Priya S.",
-      role: "Head of Operations, FinTech Solutions",
-      badge: "VERIFIED PARTNER"
-    },
-    {
-      quote: "Outstanding service. High-volume trades are settled safely in under 5 minutes with zero slippage. Truly trusted desk worldwide.",
-      author: "Elena R.",
-      role: "Private Wealth Client",
-      badge: "VERIFIED OTC CLIENT"
-    }
-  ];
+
 
   return (
     <>
       {/* Background System */}
-      <div className="aurora-bg">
+      <div className={`aurora-bg ${currentPage === 'reviews' ? 'aurora-bg-reviews' : ''}`}>
         <div className="aurora-glow aurora-glow-1"></div>
         <div className="aurora-glow aurora-glow-2"></div>
         <div className="aurora-glow aurora-glow-3"></div>
@@ -317,17 +501,16 @@ function Home() {
       {/* Navigation Header */}
       <nav className={`navbar ${isScrolled ? 'navbar-scrolled' : ''}`}>
         <div className="navbar-container">
-          <a href="#" className="logo-link" onClick={(e) => { e.preventDefault(); setCurrentPage('home'); }}>
+          <a href="/" className="logo-link" onClick={(e) => { e.preventDefault(); window.location.href = '/'; }}>
             <Zap className="neon-text-cyan" size={24} fill="currentColor" />
             <span className="logo-text">FLASH CRYPTO</span>
           </a>
 
           <div className="nav-links">
             <a href="#services" className="nav-link" onClick={() => setCurrentPage('home')}>Services</a>
-            <a href="#why-choose" className="nav-link" onClick={() => setCurrentPage('home')}>Why Choose Us</a>
-            <a href="#process" className="nav-link" onClick={() => setCurrentPage('home')}>Our Process</a>
-            <a href="#security" className="nav-link" onClick={() => setCurrentPage('home')}>Security</a>
-            <a href="#faq" className="nav-link" onClick={() => setCurrentPage('home')}>FAQ</a>
+            <a href="#" className="nav-link" onClick={(e) => { e.preventDefault(); setCurrentPage('license'); }}>License & Verification</a>
+            <a href="#" className="nav-link" onClick={(e) => { e.preventDefault(); setCurrentPage('software'); }}>Flash USDT Software</a>
+            <a href="/reviews" className="nav-link" onClick={(e) => { e.preventDefault(); setCurrentPage('reviews'); navigate('/reviews'); }}>Reviews</a>
             <a 
               href="https://whatsapp.com/channel/0029Vakbup91Hspodzr8Gj0u"
               target="_blank"
@@ -377,10 +560,9 @@ function Home() {
               }}
             >
               <a href="#services" className="nav-link" onClick={() => { setCurrentPage('home'); setMobileMenuOpen(false); }}>Services</a>
-              <a href="#why-choose" className="nav-link" onClick={() => { setCurrentPage('home'); setMobileMenuOpen(false); }}>Why Choose Us</a>
-              <a href="#process" className="nav-link" onClick={() => { setCurrentPage('home'); setMobileMenuOpen(false); }}>Our Process</a>
-              <a href="#security" className="nav-link" onClick={() => { setCurrentPage('home'); setMobileMenuOpen(false); }}>Security</a>
-              <a href="#faq" className="nav-link" onClick={() => { setCurrentPage('home'); setMobileMenuOpen(false); }}>FAQ</a>
+              <a href="#" className="nav-link" onClick={(e) => { e.preventDefault(); setCurrentPage('license'); setMobileMenuOpen(false); }}>License & Verification</a>
+              <a href="#" className="nav-link" onClick={(e) => { e.preventDefault(); setCurrentPage('software'); setMobileMenuOpen(false); }}>Flash USDT Software</a>
+              <a href="/reviews" className="nav-link" onClick={(e) => { e.preventDefault(); setCurrentPage('reviews'); navigate('/reviews'); setMobileMenuOpen(false); }}>Reviews</a>
               <a 
                 href="https://whatsapp.com/channel/0029Vakbup91Hspodzr8Gj0u"
                 target="_blank"
@@ -851,73 +1033,7 @@ function Home() {
             </div>
           </div>
 
-          {/* Testimonials */}
-          <div className="reviews-container">
-            <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-              <span className="testimonial-badge">TESTIMONIALS</span>
-              <h2 className="section-title" style={{ marginTop: '0.5rem', marginBottom: '1rem' }}>
-                Trusted by Global Traders (100+ Reviews)
-              </h2>
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem', maxWidth: '600px', margin: '0 auto' }}>
-                Hear from the individual, business, and institutional clients swapping assets securely on Flash Crypto.
-              </p>
-            </div>
 
-            <div className="reviews-marquee-container">
-              <div className="reviews-marquee-content">
-                {testimonials.map((t, idx) => (
-                  <div key={idx} className="review-card-img2 review-marquee-card">
-                    <div>
-                      <div className="stars-row">
-                        {[...Array(5)].map((_, i) => (
-                          <Star key={i} size={16} className="star-icon" fill="currentColor" />
-                        ))}
-                      </div>
-                      <p className="review-quote-text">
-                        "{t.quote}"
-                      </p>
-                    </div>
-                    <div className="review-author-row">
-                      <div className="review-author-info">
-                        <h4>{t.author}</h4>
-                        <p>{t.role}</p>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.75rem', color: 'var(--neon-green)', fontWeight: 700, marginTop: '0.5rem' }}>
-                        <CheckCircle2 size={12} className="neon-text-green" />
-                        {t.badge}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div className="reviews-marquee-content" aria-hidden="true">
-                {testimonials.map((t, idx) => (
-                  <div key={`dup-${idx}`} className="review-card-img2 review-marquee-card">
-                    <div>
-                      <div className="stars-row">
-                        {[...Array(5)].map((_, i) => (
-                          <Star key={i} size={16} className="star-icon" fill="currentColor" />
-                        ))}
-                      </div>
-                      <p className="review-quote-text">
-                        "{t.quote}"
-                      </p>
-                    </div>
-                    <div className="review-author-row">
-                      <div className="review-author-info">
-                        <h4>{t.author}</h4>
-                        <p>{t.role}</p>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.75rem', color: 'var(--neon-green)', fontWeight: 700, marginTop: '0.5rem' }}>
-                        <CheckCircle2 size={12} className="neon-text-green" />
-                        {t.badge}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
         </section>
 
         {/* Latest Videos Section Removed */}
@@ -1394,7 +1510,54 @@ function Home() {
             </button>
           </motion.div>
         </div>
+      ) : currentPage === 'reviews' ? (
+        <div className="container subpage-container">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+            <h1 className="subpage-title" style={{ marginBottom: '0.5rem' }}>Verified Client Reviews</h1>
+            <p className="subpage-subtitle" style={{ marginBottom: '2rem' }}>Authentic Feedback from Individual & Institutional Traders</p>
+            
+            <div className="trust-banner-reviews" style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', justifyContent: 'center', marginBottom: '3rem' }}>
+              <div className="trust-badge" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '0.75rem 1.5rem', borderRadius: '12px', backdropFilter: 'blur(10px)' }}>
+                <Video size={20} className="neon-text-cyan" />
+                <span style={{ fontSize: '0.9rem', color: '#fff', fontWeight: 500 }}>Live Video Call Transfers</span>
+              </div>
+              <div className="trust-badge" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '0.75rem 1.5rem', borderRadius: '12px', backdropFilter: 'blur(10px)' }}>
+                <Clock size={20} className="neon-text-cyan" />
+                <span style={{ fontSize: '0.9rem', color: '#fff', fontWeight: 500 }}>10+ Years Trusted Experience</span>
+              </div>
+              <div className="trust-badge" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '0.75rem 1.5rem', borderRadius: '12px', backdropFilter: 'blur(10px)' }}>
+                <ShieldCheck size={20} className="neon-text-green" />
+                <span style={{ fontSize: '0.9rem', color: '#fff', fontWeight: 500 }}>100% Escrow Secured</span>
+              </div>
+            </div>
+
+            <LiveTicker />
+
+            <div className="horizontal-reviews-scroll">
+              {testimonials.map((t, idx) => (
+                <ReviewCard key={idx} t={t} />
+              ))}
+            </div>
+
+            <div style={{ marginTop: '4rem', textAlign: 'center', borderTop: '1px solid rgba(255,255,255,0.05)', paddingTop: '2rem' }}>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '1.5rem' }}>
+                Fully Compatible With
+              </p>
+              <div style={{ display: 'flex', justifyContent: 'center', gap: '2rem', flexWrap: 'wrap', opacity: 0.6 }}>
+                <span style={{ fontSize: '1.2rem', fontWeight: 700, color: '#fff' }}>BINANCE</span>
+                <span style={{ fontSize: '1.2rem', fontWeight: 700, color: '#fff' }}>TRUST WALLET</span>
+                <span style={{ fontSize: '1.2rem', fontWeight: 700, color: '#fff' }}>METAMASK</span>
+                <span style={{ fontSize: '1.2rem', fontWeight: 700, color: '#fff' }}>LEDGER</span>
+                <span style={{ fontSize: '1.2rem', fontWeight: 700, color: '#fff' }}>COINBASE</span>
+              </div>
+            </div>
+
+
+          </motion.div>
+        </div>
       ) : null}
+
+      <VisionSection />
 
       {/* Footer Section */}
       <footer className="footer">
@@ -1402,7 +1565,7 @@ function Home() {
           <div className="footer-grid-layout">
             {/* Column 1: Info */}
             <div className="footer-left-info">
-              <div className="footer-logo" onClick={() => { setCurrentPage('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} style={{ cursor: 'pointer' }}>
+              <div className="footer-logo" onClick={() => { window.location.href = '/'; }} style={{ cursor: 'pointer' }}>
                 <Zap className="neon-text-cyan" size={22} fill="currentColor" style={{ marginRight: '0.5rem', display: 'inline-block', verticalAlign: 'middle' }} />
                 <span className="logo-text" style={{ fontSize: '1.25rem', fontWeight: 800, letterSpacing: '0.05em', verticalAlign: 'middle' }}>FLASH CRYPTO</span>
               </div>
@@ -1508,6 +1671,7 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/reviews" element={<Home initialPage="reviews" />} />
         <Route path="/chat" element={<ChatPage />} />
         <Route path="/admin" element={<AdminPage />} />
       </Routes>
