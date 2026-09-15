@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Shield, 
@@ -53,13 +54,17 @@ import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom';
 import { db } from './firebase';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 
-const ReviewCard = ({ t }) => {
+const sliderGlob = import.meta.glob('./assets/Slider/*.(jpg|jpeg|png|webp)', { eager: true, import: 'default' });
+const sliderImagesArr = Object.values(sliderGlob);
+
+const ReviewCard = ({ t, idx }) => {
   const [likes, setLikes] = useState(Math.floor(Math.random() * 50) + 10);
   const [liked, setLiked] = useState(false);
   const [showImage, setShowImage] = useState(false);
   const [expanded, setExpanded] = useState(false);
-
-  const imagesArr = [trustWalletImg, binanceImg, binance2Img, binance3Img];
+  const [randomImageIndex] = useState(() => 
+    sliderImagesArr.length > 0 ? Math.floor(Math.random() * sliderImagesArr.length) : 0
+  );
 
   const handleLike = () => {
     if (!liked) {
@@ -128,36 +133,43 @@ const ReviewCard = ({ t }) => {
         </div>
       </div>
 
-      <AnimatePresence>
-        {showImage && (
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }} 
-            animate={{ opacity: 1, y: 0 }} 
-            exit={{ opacity: 0, y: 10 }}
-            style={{ 
-              position: 'absolute', 
-              inset: '10px', 
-              background: 'rgba(10, 15, 30, 0.98)', 
-              borderRadius: '16px', 
-              zIndex: 20, 
-              display: 'flex', 
-              flexDirection: 'column', 
-              padding: '1.5rem',
-              border: '1px solid rgba(255,255,255,0.1)'
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-              <h4 style={{ color: '#fff', margin: 0 }}>Transaction Proof</h4>
-              <button onClick={() => setShowImage(false)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer' }}>
-                <X size={20} />
-              </button>
-            </div>
-            <div style={{ flexGrow: 1, overflow: 'auto', borderRadius: '8px' }}>
-              <img src={imagesArr[t.imageIndex || 0]} alt="Transaction Proof" style={{ width: '100%', display: 'block' }} />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {createPortal(
+        <AnimatePresence>
+          {showImage && (
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.95 }} 
+              animate={{ opacity: 1, scale: 1 }} 
+              exit={{ opacity: 0, scale: 0.95 }}
+              style={{ 
+                position: 'fixed', 
+                inset: 0, 
+                background: 'rgba(10, 15, 30, 0.95)', 
+                zIndex: 99999, 
+                display: 'flex', 
+                flexDirection: 'column', 
+                padding: '2rem',
+                backdropFilter: 'blur(10px)',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+              onClick={() => setShowImage(false)}
+            >
+              <div 
+                style={{ position: 'relative', width: '100%', maxWidth: '1200px', maxHeight: '90vh', display: 'flex', flexDirection: 'column', alignItems: 'center' }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div style={{ width: '100%', display: 'flex', justifyContent: 'flex-end', marginBottom: '1rem' }}>
+                  <button onClick={() => setShowImage(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: '#fff', cursor: 'pointer', padding: '0.5rem', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <X size={24} />
+                  </button>
+                </div>
+                <img src={sliderImagesArr[randomImageIndex]} alt="Transaction Proof" style={{ maxWidth: '100%', maxHeight: 'calc(90vh - 60px)', objectFit: 'contain', borderRadius: '8px', boxShadow: '0 10px 40px rgba(0,0,0,0.5)' }} />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
 
       <div className="review-actions-bottom">
         <button className={`action-btn-like ${liked ? 'liked' : ''}`} onClick={handleLike}>
@@ -1535,7 +1547,7 @@ function Home({ initialPage = 'home' }) {
 
             <div className="horizontal-reviews-scroll">
               {testimonials.map((t, idx) => (
-                <ReviewCard key={idx} t={t} />
+                <ReviewCard key={idx} t={t} idx={idx} />
               ))}
             </div>
 
