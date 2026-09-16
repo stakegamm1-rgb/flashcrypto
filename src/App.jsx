@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -33,7 +33,9 @@ import {
   MessageCircle,
   Heart,
   Image as ImageIcon,
-  Eye
+  Eye,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import ParticleBackground from './components/ParticleBackground';
 import AnimatedCounter from './components/AnimatedCounter';
@@ -54,11 +56,11 @@ import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom';
 import { db } from './firebase';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 
-const sliderGlob = import.meta.glob('./assets/Slider/*.(jpg|jpeg|png|webp)', { eager: true, import: 'default' });
+const sliderGlob = import.meta.glob('./assets/Slider/*.{jpg,jpeg,png,webp}', { eager: true, import: 'default' });
 const sliderImagesArr = Object.values(sliderGlob);
 
 const ReviewCard = ({ t, idx }) => {
-  const [likes, setLikes] = useState(Math.floor(Math.random() * 50) + 10);
+  const [likes, setLikes] = useState(Math.floor(Math.random() * 100) + 50);
   const [liked, setLiked] = useState(false);
   const [showImage, setShowImage] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -176,13 +178,15 @@ const ReviewCard = ({ t, idx }) => {
           <Heart size={18} fill={liked ? "currentColor" : "none"} />
           <span style={{ fontSize: '0.8rem', marginLeft: '6px' }}>{likes}</span>
         </button>
-        <button 
-          onClick={() => setShowImage(!showImage)}
-          style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '0.5rem 1rem', borderRadius: '8px', color: 'var(--neon-cyan)', cursor: 'pointer', fontSize: '0.85rem' }}
-        >
-          <ImageIcon size={16} />
-          View Trust
-        </button>
+        {t.hasImage && (
+          <button 
+            onClick={() => setShowImage(!showImage)}
+            style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '0.5rem 1rem', borderRadius: '8px', color: 'var(--neon-cyan)', cursor: 'pointer', fontSize: '0.85rem' }}
+          >
+            <ImageIcon size={16} />
+            View Trust
+          </button>
+        )}
       </div>
     </div>
   );
@@ -286,6 +290,19 @@ function Home({ initialPage = 'home' }) {
   const [currentPage, setCurrentPage] = useState(initialPage); // 'home' | 'terms' | 'about' | 'license' | 'reviews' | etc.
   const [isUserChatOpen, setIsUserChatOpen] = useState(false);
   const [isAdminDashboardOpen, setIsAdminDashboardOpen] = useState(false);
+  const scrollRef = useRef(null);
+
+  const scrollLeft = () => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollBy({ left: -340, behavior: 'smooth' });
+    }
+  };
+
+  const scrollRight = () => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollBy({ left: 340, behavior: 'smooth' });
+    }
+  };
 
   useEffect(() => {
     setCurrentPage(initialPage);
@@ -1545,10 +1562,29 @@ function Home({ initialPage = 'home' }) {
 
             <LiveTicker />
 
-            <div className="horizontal-reviews-scroll">
-              {testimonials.map((t, idx) => (
-                <ReviewCard key={idx} t={t} idx={idx} />
-              ))}
+            <div style={{ position: 'relative', maxWidth: '100%' }}>
+              <div className="horizontal-reviews-scroll" ref={scrollRef}>
+                {testimonials.map((t, idx) => (
+                  <ReviewCard key={idx} t={t} idx={idx} />
+                ))}
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', marginTop: '1rem' }}>
+                <button 
+                  onClick={scrollLeft}
+                  className="review-nav-btn-bottom"
+                  aria-label="Previous review"
+                >
+                  <ChevronLeft size={24} />
+                </button>
+                <button 
+                  onClick={scrollRight}
+                  className="review-nav-btn-bottom"
+                  aria-label="Next review"
+                >
+                  <ChevronRight size={24} />
+                </button>
+              </div>
             </div>
 
             <div style={{ marginTop: '4rem', textAlign: 'center', borderTop: '1px solid rgba(255,255,255,0.05)', paddingTop: '2rem' }}>
