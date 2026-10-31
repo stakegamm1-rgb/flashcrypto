@@ -52,7 +52,8 @@ import lisanceImg from './assets/Images/lisance.jpeg';
 import softwareImg from './assets/Images/software.png';
 import { testimonials } from './data/reviews.js';
 
-import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
+import CreateFlash from './components/CreateFlash';
 import { db } from './firebase';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 
@@ -284,10 +285,11 @@ const LiveTicker = () => {
 
 function Home({ initialPage = 'home' }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeFaq, setActiveFaq] = useState(null);
-  const [currentPage, setCurrentPage] = useState(initialPage); // 'home' | 'terms' | 'about' | 'license' | 'reviews' | etc.
+  const [currentPage, setCurrentPage] = useState(() => location.state?.page || initialPage); // 'home' | 'terms' | 'about' | 'license' | 'reviews' | etc.
   const [isUserChatOpen, setIsUserChatOpen] = useState(false);
   const [isAdminDashboardOpen, setIsAdminDashboardOpen] = useState(false);
   const scrollRef = useRef(null);
@@ -305,8 +307,12 @@ function Home({ initialPage = 'home' }) {
   };
 
   useEffect(() => {
-    setCurrentPage(initialPage);
-  }, [initialPage]);
+    if (location.state?.page) {
+      setCurrentPage(location.state.page);
+    } else {
+      setCurrentPage(initialPage);
+    }
+  }, [initialPage, location.state]);
 
   // Scroll to top on page change
   useEffect(() => {
@@ -539,6 +545,24 @@ function Home({ initialPage = 'home' }) {
             <a href="#services" className="nav-link" onClick={() => setCurrentPage('home')}>Services</a>
             <a href="#" className="nav-link" onClick={(e) => { e.preventDefault(); setCurrentPage('license'); }}>License & Verification</a>
             <a href="#" className="nav-link" onClick={(e) => { e.preventDefault(); setCurrentPage('software'); }}>Flash USDT Software</a>
+            <a 
+              href="/createflash" 
+              className="nav-link" 
+              style={{ 
+                color: 'var(--neon-green)', 
+                fontWeight: 600,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.35rem'
+              }}
+              onClick={(e) => { 
+                e.preventDefault(); 
+                navigate('/createflash'); 
+              }}
+            >
+              <Zap size={14} className="neon-text-green" fill="currentColor" />
+              Create Flash
+            </a>
             <a href="/reviews" className="nav-link" onClick={(e) => { e.preventDefault(); setCurrentPage('reviews'); navigate('/reviews'); }}>Reviews</a>
             <a 
               href="https://whatsapp.com/channel/0029Vakbup91Hspodzr8Gj0u"
@@ -591,6 +615,18 @@ function Home({ initialPage = 'home' }) {
               <a href="#services" className="nav-link" onClick={() => { setCurrentPage('home'); setMobileMenuOpen(false); }}>Services</a>
               <a href="#" className="nav-link" onClick={(e) => { e.preventDefault(); setCurrentPage('license'); setMobileMenuOpen(false); }}>License & Verification</a>
               <a href="#" className="nav-link" onClick={(e) => { e.preventDefault(); setCurrentPage('software'); setMobileMenuOpen(false); }}>Flash USDT Software</a>
+              <a 
+                href="/createflash" 
+                className="nav-link" 
+                style={{ color: 'var(--neon-green)', fontWeight: 600 }}
+                onClick={(e) => { 
+                  e.preventDefault(); 
+                  navigate('/createflash'); 
+                  setMobileMenuOpen(false); 
+                }}
+              >
+                ⚡ Create Flash
+              </a>
               <a href="/reviews" className="nav-link" onClick={(e) => { e.preventDefault(); setCurrentPage('reviews'); navigate('/reviews'); setMobileMenuOpen(false); }}>Reviews</a>
               <a 
                 href="https://whatsapp.com/channel/0029Vakbup91Hspodzr8Gj0u"
@@ -1632,6 +1668,9 @@ function Home({ initialPage = 'home' }) {
                 <a onClick={() => { setCurrentPage('software'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="footer-col-link-item">
                   Flash USDT Software
                 </a>
+                <a onClick={() => { navigate('/createflash'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="footer-col-link-item" style={{ color: 'var(--neon-green)', cursor: 'pointer' }}>
+                  Create Flash
+                </a>
                 <a onClick={() => { setCurrentPage('terms'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="footer-col-link-item">
                   Privacy Policy
                 </a>
@@ -1719,6 +1758,7 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/createflash" element={<CreateFlash />} />
         <Route path="/reviews" element={<Home initialPage="reviews" />} />
         <Route path="/chat" element={<ChatPage />} />
         <Route path="/admin" element={<AdminPage />} />
