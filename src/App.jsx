@@ -55,6 +55,7 @@ import { testimonials } from './data/reviews.js';
 import { BrowserRouter, Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
 import CreateFlash from './components/CreateFlash';
 import BlogHub from './components/BlogHub';
+import GlossaryPage from './components/GlossaryPage';
 import SEOHead from './components/SEOHead';
 import WelcomeModal from './components/WelcomeModal';
 import { blogPosts } from './data/blogs';
@@ -1269,13 +1270,20 @@ function Home({ initialPage = 'home' }) {
             ))}
           </div>
 
-          <div style={{ textAlign: 'center', marginTop: '2rem' }}>
+          <div style={{ textAlign: 'center', marginTop: '2rem', display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '1rem' }}>
             <Link
               to="/guides"
               className="btn-glow btn-cyan"
               style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1.75rem', fontSize: '0.95rem', textDecoration: 'none' }}
             >
               View All {blogPosts.length} Guides <ArrowRight size={16} />
+            </Link>
+            <Link
+              to="/glossary"
+              className="nav-link"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', padding: '0.75rem 1.5rem', fontSize: '0.95rem', border: '1px solid rgba(0, 240, 255, 0.35)', borderRadius: '12px', color: 'var(--neon-cyan)' }}
+            >
+              A–Z Crypto Glossary <ArrowRight size={15} />
             </Link>
           </div>
         </section>
@@ -1888,6 +1896,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/guides" element={<BlogHub />} />
         <Route path="/guides/:slug" element={<BlogHub />} />
+        <Route path="/glossary" element={<GlossaryPage />} />
         <Route path="/createflash" element={<CreateFlash />} />
         <Route path="/reviews" element={<Home initialPage="reviews" />} />
         <Route path="/chat" element={<ChatPage />} />

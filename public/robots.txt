@@ -2,6 +2,7 @@ User-agent: *
 Allow: /
 Allow: /guides
 Allow: /guides/
+Allow: /glossary
 Allow: /createflash
 Allow: /reviews
 Disallow: /admin
