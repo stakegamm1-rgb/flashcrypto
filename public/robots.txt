@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Allow: /guides
+Allow: /guides/
+Allow: /createflash
+Allow: /reviews
+Disallow: /admin
+Disallow: /chat
+
+Sitemap: https://flashcrypto-zeta.vercel.app/sitemap.xml

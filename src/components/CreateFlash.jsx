@@ -25,6 +25,7 @@ import {
   Globe
 } from 'lucide-react';
 import ParticleBackground from './ParticleBackground';
+import SEOHead from './SEOHead';
 import './CreateFlash.css';
 
 // Network Definitions
@@ -403,6 +404,11 @@ export default function CreateFlash() {
 
   return (
     <div className="flash-dashboard-wrapper">
+      <SEOHead
+        title="Create Flash USDT TRC20 | Demo Transaction Simulator"
+        description="Interactive educational Flash USDT TRC20, ERC20, and BEP20 demo simulator. Test address compatibility and transaction flow without real blockchain transfers."
+        path="/createflash"
+      />
       {/* Background Gradients & Particles */}
       <div className="flash-aurora-bg"></div>
       <div className="flash-grid-overlay"></div>
@@ -425,6 +431,9 @@ export default function CreateFlash() {
             </a>
             <a href="/" className="nav-link" onClick={(e) => { e.preventDefault(); navigate('/', { state: { page: 'software' } }); }}>
               Flash USDT Software
+            </a>
+            <a href="/guides" className="nav-link" style={{ color: 'var(--neon-cyan)', fontWeight: 600 }} onClick={(e) => { e.preventDefault(); navigate('/guides'); }}>
+              Guides
             </a>
             <a 
               href="/createflash" 

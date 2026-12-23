@@ -54,6 +54,8 @@ import { testimonials } from './data/reviews.js';
 
 import { BrowserRouter, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import CreateFlash from './components/CreateFlash';
+import BlogHub from './components/BlogHub';
+import SEOHead from './components/SEOHead';
 import { db } from './firebase';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 
@@ -524,6 +526,27 @@ function Home({ initialPage = 'home' }) {
 
   return (
     <>
+      <SEOHead
+        title={
+          currentPage === 'reviews'
+            ? 'Reviews & Community Feedback | Flash USDT TRC20'
+            : currentPage === 'license'
+            ? 'Verification & Compliance Docs | Flash USDT TRC20'
+            : currentPage === 'software'
+            ? 'Flash USDT TRC20 Software Overview | Educational Guide'
+            : currentPage === 'about'
+            ? 'About Flash USDT TRC20 | TRON Blockchain Education'
+            : currentPage === 'terms'
+            ? 'Terms of Service | Flash USDT TRC20'
+            : 'Flash USDT TRC20 | TRON Blockchain Guide & Demo Simulator'
+        }
+        description={
+          currentPage === 'reviews'
+            ? 'Read community reviews and feedback about Flash USDT TRC20 guides, TRON network resources, and user experience.'
+            : 'Learn how USDT TRC20 works on the TRON blockchain. Explore educational guides, TRC20 vs ERC20 vs BEP20 comparisons, and a demo-only transaction simulator.'
+        }
+        path={currentPage === 'reviews' ? '/reviews' : '/'}
+      />
       {/* Background System */}
       <div className={`aurora-bg ${currentPage === 'reviews' ? 'aurora-bg-reviews' : ''}`}>
         <div className="aurora-glow aurora-glow-1"></div>
@@ -545,6 +568,17 @@ function Home({ initialPage = 'home' }) {
             <a href="#services" className="nav-link" onClick={() => setCurrentPage('home')}>Services</a>
             <a href="#" className="nav-link" onClick={(e) => { e.preventDefault(); setCurrentPage('license'); }}>License & Verification</a>
             <a href="#" className="nav-link" onClick={(e) => { e.preventDefault(); setCurrentPage('software'); }}>Flash USDT Software</a>
+            <a 
+              href="/guides" 
+              className="nav-link" 
+              style={{ color: 'var(--neon-cyan)', fontWeight: 600 }}
+              onClick={(e) => { 
+                e.preventDefault(); 
+                navigate('/guides'); 
+              }}
+            >
+              Guides
+            </a>
             <a 
               href="/createflash" 
               className="nav-link" 
@@ -615,6 +649,18 @@ function Home({ initialPage = 'home' }) {
               <a href="#services" className="nav-link" onClick={() => { setCurrentPage('home'); setMobileMenuOpen(false); }}>Services</a>
               <a href="#" className="nav-link" onClick={(e) => { e.preventDefault(); setCurrentPage('license'); setMobileMenuOpen(false); }}>License & Verification</a>
               <a href="#" className="nav-link" onClick={(e) => { e.preventDefault(); setCurrentPage('software'); setMobileMenuOpen(false); }}>Flash USDT Software</a>
+              <a 
+                href="/guides" 
+                className="nav-link" 
+                style={{ color: 'var(--neon-cyan)', fontWeight: 600 }}
+                onClick={(e) => { 
+                  e.preventDefault(); 
+                  navigate('/guides'); 
+                  setMobileMenuOpen(false); 
+                }}
+              >
+                Guides &amp; Blog
+              </a>
               <a 
                 href="/createflash" 
                 className="nav-link" 
@@ -939,7 +985,7 @@ function Home({ initialPage = 'home' }) {
                 <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', minHeight: '52px' }}>Fully compatible with Trust Wallet mobile app. Send and receive USDT/BTC with native chain validation.</p>
               </div>
               <div className="phone-mockup-p2">
-                <img src={trustWalletImg} alt="Trust Wallet Interface" />
+                <img src={trustWalletImg} alt="Trust Wallet USDT TRC20 compatible interface" loading="lazy" decoding="async" />
               </div>
             </motion.div>
 
@@ -957,7 +1003,7 @@ function Home({ initialPage = 'home' }) {
                 <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', minHeight: '52px' }}>Securely connect to your Binance Web3 wallet for high-volume deposits and instant clearance.</p>
               </div>
               <div className="phone-mockup-p2">
-                <img src={binanceImg} alt="Binance Wallet Interface" />
+                <img src={binanceImg} alt="Binance Web3 wallet USDT TRC20 interface" loading="lazy" decoding="async" />
               </div>
             </motion.div>
 
@@ -974,7 +1020,7 @@ function Home({ initialPage = 'home' }) {
                 <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', minHeight: '52px' }}>Supported networks include TRC20, ERC20 and BEP20 with automated verification.</p>
               </div>
               <div className="phone-mockup-p2">
-                <img src={binance2Img} alt="Binance Wallet Interface 2" />
+                <img src={binance2Img} alt="Multi-chain USDT TRC20 ERC20 BEP20 wallet view" loading="lazy" decoding="async" />
               </div>
             </motion.div>
 
@@ -991,7 +1037,7 @@ function Home({ initialPage = 'home' }) {
                 <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', minHeight: '52px' }}>Direct integration with global exchanges for rapid liquidity access.</p>
               </div>
               <div className="phone-mockup-p2">
-                <img src={binance3Img} alt="Binance Wallet Interface 3" />
+                <img src={binance3Img} alt="Global exchange USDT network compatibility view" loading="lazy" decoding="async" />
               </div>
             </motion.div>
           </div>
@@ -1720,7 +1766,14 @@ function Home({ initialPage = 'home' }) {
 function ChatPage() {
   const navigate = useNavigate();
   return (
-    <div style={{ 
+    <>
+      <SEOHead
+        title="Support Chat | Flash USDT TRC20"
+        description="Private support chat page."
+        path="/chat"
+        robots="noindex, nofollow"
+      />
+      <div style={{ 
       height: '100dvh', 
       width: '100vw', 
       background: 'var(--bg-dark, #060814)',
@@ -1730,15 +1783,23 @@ function ChatPage() {
       padding: '0',
       boxSizing: 'border-box'
     }}>
-      <UserChat onClose={() => navigate('/')} isPage={true} />
-    </div>
+        <UserChat onClose={() => navigate('/')} isPage={true} />
+      </div>
+    </>
   );
 }
 
 function AdminPage() {
   const navigate = useNavigate();
   return (
-    <div style={{ 
+    <>
+      <SEOHead
+        title="Admin Dashboard"
+        description="Internal admin dashboard."
+        path="/admin"
+        robots="noindex, nofollow"
+      />
+      <div style={{ 
       height: '100dvh', 
       width: '100vw', 
       background: 'var(--bg-dark, #060814)',
@@ -1748,8 +1809,9 @@ function AdminPage() {
       padding: '0',
       boxSizing: 'border-box'
     }}>
-      <AdminChatDashboard onClose={() => navigate('/')} isPage={true} />
-    </div>
+        <AdminChatDashboard onClose={() => navigate('/')} isPage={true} />
+      </div>
+    </>
   );
 }
 
@@ -1758,6 +1820,8 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/guides" element={<BlogHub />} />
+        <Route path="/guides/:slug" element={<BlogHub />} />
         <Route path="/createflash" element={<CreateFlash />} />
         <Route path="/reviews" element={<Home initialPage="reviews" />} />
         <Route path="/chat" element={<ChatPage />} />
