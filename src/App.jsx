@@ -56,6 +56,7 @@ import { BrowserRouter, Routes, Route, useNavigate, useLocation } from 'react-ro
 import CreateFlash from './components/CreateFlash';
 import BlogHub from './components/BlogHub';
 import SEOHead from './components/SEOHead';
+import WelcomeModal from './components/WelcomeModal';
 import { db } from './firebase';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 
@@ -1818,6 +1819,7 @@ function AdminPage() {
 export default function App() {
   return (
     <BrowserRouter>
+      <WelcomeModal />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/guides" element={<BlogHub />} />
