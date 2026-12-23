@@ -104,7 +104,7 @@ export default function WelcomeModal() {
     });
     setIsOpen(false);
 
-    const message = `Hello, my name is ${cleanName} from ${cleanCountry}. I visited Flash Crypto website and would like more information.`;
+    const message = `Hi Asim, I want Flash USDT\n\nName: ${cleanName}\nCountry: ${cleanCountry}`;
     const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   };
