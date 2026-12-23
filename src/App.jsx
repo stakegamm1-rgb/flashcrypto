@@ -1217,8 +1217,8 @@ function Home({ initialPage = 'home' }) {
           </div>
         </section>
 
-        {/* Featured Guides Section (Internal Linking for SEO) */}
-        <section id="featured-guides" style={{ marginTop: '4.5rem', marginBottom: '2rem' }}>
+        {/* Top Guides Spotlight (Direct link equity + visibility near top) */}
+        <section id="featured-guides" style={{ marginTop: '3.5rem', marginBottom: '2rem' }}>
           <motion.div {...fadeInUp} style={{ textAlign: 'center', marginBottom: '2rem' }}>
             <h2 className="section-title">Featured USDT TRC20 Guides</h2>
             <p style={{ color: 'var(--text-muted)', maxWidth: '640px', margin: '0 auto', fontSize: '0.98rem', lineHeight: 1.6 }}>
@@ -1233,7 +1233,7 @@ function Home({ initialPage = 'home' }) {
               gap: '1.25rem',
             }}
           >
-            {blogPosts.slice(0, 6).map((post) => (
+            {blogPosts.slice(0, 9).map((post) => (
               <Link
                 key={post.slug}
                 to={`/guides/${post.slug}`}
