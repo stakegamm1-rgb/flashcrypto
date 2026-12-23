@@ -52,11 +52,12 @@ import lisanceImg from './assets/Images/lisance.jpeg';
 import softwareImg from './assets/Images/software.png';
 import { testimonials } from './data/reviews.js';
 
-import { BrowserRouter, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
 import CreateFlash from './components/CreateFlash';
 import BlogHub from './components/BlogHub';
 import SEOHead from './components/SEOHead';
 import WelcomeModal from './components/WelcomeModal';
+import { blogPosts } from './data/blogs';
 import { db } from './firebase';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 
@@ -1213,6 +1214,69 @@ function Home({ initialPage = 'home' }) {
                 </div>
               );
             })}
+          </div>
+        </section>
+
+        {/* Featured Guides Section (Internal Linking for SEO) */}
+        <section id="featured-guides" style={{ marginTop: '4.5rem', marginBottom: '2rem' }}>
+          <motion.div {...fadeInUp} style={{ textAlign: 'center', marginBottom: '2rem' }}>
+            <h2 className="section-title">Featured USDT TRC20 Guides</h2>
+            <p style={{ color: 'var(--text-muted)', maxWidth: '640px', margin: '0 auto', fontSize: '0.98rem', lineHeight: 1.6 }}>
+              Explore practical tutorials on TronScan verification, official Tether contracts, network fees, and wallet security.
+            </p>
+          </motion.div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
+              gap: '1.25rem',
+            }}
+          >
+            {blogPosts.slice(0, 6).map((post) => (
+              <Link
+                key={post.slug}
+                to={`/guides/${post.slug}`}
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  padding: '1.4rem',
+                  borderRadius: '18px',
+                  background: 'rgba(10, 18, 38, 0.6)',
+                  border: '1px solid rgba(0, 240, 255, 0.14)',
+                  textDecoration: 'none',
+                  color: 'inherit',
+                  transition: 'border-color 0.2s, transform 0.2s',
+                }}
+              >
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.76rem', marginBottom: '0.65rem' }}>
+                    <span style={{ color: 'var(--neon-green)', fontWeight: 700 }}>{post.category}</span>
+                    <span style={{ color: 'var(--text-muted)' }}>{post.readTime}</span>
+                  </div>
+                  <h3 style={{ fontSize: '1.08rem', fontWeight: 700, color: '#fff', lineHeight: 1.35, marginBottom: '0.55rem' }}>
+                    {post.title}
+                  </h3>
+                  <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', lineHeight: 1.55, marginBottom: '1rem' }}>
+                    {post.excerpt}
+                  </p>
+                </div>
+                <span style={{ color: 'var(--neon-cyan)', fontSize: '0.85rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                  Read Guide <ArrowRight size={14} />
+                </span>
+              </Link>
+            ))}
+          </div>
+
+          <div style={{ textAlign: 'center', marginTop: '2rem' }}>
+            <Link
+              to="/guides"
+              className="btn-glow btn-cyan"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1.75rem', fontSize: '0.95rem', textDecoration: 'none' }}
+            >
+              View All {blogPosts.length} Guides <ArrowRight size={16} />
+            </Link>
           </div>
         </section>
 

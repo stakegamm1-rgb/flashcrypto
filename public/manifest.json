@@ -1,0 +1,16 @@
+{
+  "name": "Flash USDT TRC20",
+  "short_name": "Flash USDT",
+  "description": "Educational hub for USDT TRC20, TRON blockchain verification, official Tether contracts, and demo transaction simulation.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#060814",
+  "theme_color": "#060814",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
